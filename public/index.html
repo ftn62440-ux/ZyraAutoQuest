@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoQuest Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg: #0f0f1a;
+            --surface: rgba(255,255,255,0.03);
+            --surface-hover: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.08);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(15,15,26,0.85), rgba(15,15,26,0.9)), url('zyra.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        .header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(255,255,255,0.12);
+            transform: translateY(-2px);
+        }
+
+        /* Login */
+        .login-card {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(0,0,0,0.2);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 10px 30px -10px rgba(99,102,241,0.5);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(99,102,241,0.6);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 10px 30px -10px rgba(16,185,129,0.5);
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(16,185,129,0.6);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            box-shadow: 0 10px 30px -10px rgba(239,68,68,0.5);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(239,68,68,0.6);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Dashboard grid */
+        .dashboard {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        /* User info */
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(99,102,241,0.3);
+        }
+        .user-meta h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .user-meta span {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+        .status-badge.online {
+            background: rgba(16,185,129,0.15);
+            color: var(--success);
+        }
+        .status-badge.offline {
+            background: rgba(148,163,184,0.15);
+            color: var(--text-muted);
+        }
+        .status-badge.running {
+            background: rgba(59,130,246,0.15);
+            color: var(--info);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .controls .btn {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        /* Quests */
+        .quests-card {
+            grid-column: 1 / -1;
+        }
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .quest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .quest-item {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+        .quest-item:hover {
+            border-color: rgba(255,255,255,0.15);
+        }
+        .quest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .quest-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .quest-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .quest-status.done { background: rgba(16,185,129,0.15); color: var(--success); }
+        .quest-status.error { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .quest-status.skip { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .quest-status.running { background: rgba(59,130,246,0.15); color: var(--info); }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+            background: linear-gradient(90deg, var(--primary), #8b5cf6);
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Logs console */
+        .logs-card {
+            grid-column: 1 / -1;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .logs-container {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+        .logs-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .logs-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .logs-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 999px;
+        }
+        .log-entry {
+            display: flex;
+            gap: 12px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .log-time {
+            color: var(--text-muted);
+            white-space: nowrap;
+            opacity: 0.7;
+        }
+        .log-type {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .log-type.info { background: var(--info); }
+        .log-type.success { background: var(--success); }
+        .log-type.error { background: var(--danger); }
+        .log-type.warning { background: var(--warning); }
+        .log-msg {
+            color: var(--text);
+        }
+
+        .error {
+            color: var(--danger);
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <div class="header">
+            <h1>AutoQuest</h1>
+            <p>Panel de contrôle Discord — Automatisation de quêtes</p>
+        </div>
+
+        <div class="card login-card" id="loginSection">
+            <div class="input-group">
+                <label for="tokenInput">Token Discord</label>
+                <input type="text" id="tokenInput" placeholder="Colle ton token ici..." autocomplete="off">
+            </div>
+            <button class="btn btn-primary" id="loginBtn" onclick="login()">
+                <span>Se connecter</span>
+            </button>
+            <div class="error" id="errorMsg"></div>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <div class="card user-card">
+                <img src="" alt="Avatar" class="avatar" id="userAvatar">
+                <div class="user-meta">
+                    <h2 id="userName">—</h2>
+                    <span id="userId">—</span>
+                    <div class="status-badge offline" id="statusBadge">
+                        <span>●</span> En attente
+                    </div>
+                </div>
+            </div>
+
+            <div class="card controls-card">
+                <div class="section-title">🎮 Contrôles</div>
+                <div class="controls">
+                    <button class="btn btn-success" id="startBtn" onclick="startQuest()">🚀 Lancer AutoQuest</button>
+                    <button class="btn btn-danger" id="stopBtn" onclick="stopQuest()">⏹️ Arrêter</button>
+                </div>
+            </div>
+
+            <div class="card quests-card">
+                <div class="section-title">📋 Quêtes en cours</div>
+                <div class="quest-list" id="questList">
+                    <div style="text-align:center;color:var(--text-muted);padding:20px;">Aucune quête active</div>
+                </div>
+            </div>
+
+            <div class="card logs-card">
+                <div class="logs-header">
+                    <div class="section-title">🖥️ Logs en temps réel</div>
+                </div>
+                <div class="logs-container" id="logsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = localStorage.getItem('discord_token') || '';
+        let statusInterval = null;
+        let logsInterval = null;
+
+        if (currentToken) {
+            document.getElementById('tokenInput').value = currentToken;
+            login();
+        }
+
+        async function login() {
+            const btn = document.getElementById('loginBtn');
+            const error = document.getElementById('errorMsg');
+            const token = document.getElementById('tokenInput').value.trim();
+
+            if (!token) {
+                showError('Veuillez entrer un token');
+                return;
+            }
+
+            btn.innerHTML = '<span class="loading"></span>';
+            btn.disabled = true;
+            error.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Token invalide');
+                }
+
+                currentToken = token;
+                localStorage.setItem('discord_token', token);
+
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'grid';
+                document.getElementById('dashboard').classList.add('fade-in');
+
+                document.getElementById('userName').textContent = data.user.username;
+                document.getElementById('userId').textContent = `ID: ${data.user.id}`;
+                document.getElementById('userAvatar').src = data.user.avatar 
+                    ? `https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.png?size=128`
+                    : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+                document.getElementById('startBtn').style.display = 'block';
+                document.getElementById('stopBtn').style.display = 'none';
+
+                statusInterval = setInterval(fetchStatus, 2000);
+                logsInterval = setInterval(fetchLogs, 1500);
+                fetchStatus();
+                fetchLogs();
+            } catch (err) {
+                showError(err.message);
+                btn.innerHTML = '<span>Se connecter</span>';
+                btn.disabled = false;
+            }
+        }
+
+        function showError(msg) {
+            const error = document.getElementById('errorMsg');
+            error.textContent = msg;
+            error.style.display = 'block';
+        }
+
+        async function startQuest() {
+            const btn = document.getElementById('startBtn');
+            btn.innerHTML = '<span class="loading"></span> Démarrage...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/start', { method: 'POST' });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('stopBtn').style.display = 'block';
+                updateStatusBadge('running');
+            } catch (err) {
+                showError(err.message);
+                btn.innerHTML = '🚀 Lancer AutoQuest';
+                btn.disabled = false;
+            }
+        }
+
+        async function stopQuest() {
+            try {
+                await fetch('/api/stop', { method: 'POST' });
+                document.getElementById('startBtn').style.display = 'block';
+                document.getElementById('startBtn').innerHTML = '🚀 Lancer AutoQuest';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').style.display = 'none';
+                updateStatusBadge('offline');
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        function updateStatusBadge(status) {
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'status-badge ' + status;
+            if (status === 'running') {
+                badge.innerHTML = '<span>●</span> En cours';
+            } else if (status === 'online') {
+                badge.innerHTML = '<span>●</span> Connecté';
+            } else {
+                badge.innerHTML = '<span>●</span> En attente';
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                updateQuests(data);
+                if (data.isRunning) {
+                    updateStatusBadge('running');
+                    document.getElementById('startBtn').style.display = 'none';
+                    document.getElementById('stopBtn').style.display = 'block';
+                } else if (data.user) {
+                    updateStatusBadge('online');
+                }
+            } catch {}
+        }
+
+        async function fetchLogs() {
+            try {
+                const res = await fetch('/api/logs');
+                const data = await res.json();
+                updateLogs(data);
+            } catch {}
+        }
+
+        function updateQuests(data) {
+            const list = document.getElementById('questList');
+            const quests = Object.values(data.quests || {});
+
+            if (quests.length === 0 && !data.isRunning) {
+                list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Aucune quête active</div>';
+                return;
+            }
+
+            if (quests.length === 0 && data.isRunning) {
+                list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Chargement des quêtes...</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+            quests.forEach(q => {
+                const pct = q.total > 0 ? Math.round((q.progress / q.total) * 100) : 0;
+                const statusClass = q.status;
+                const statusText = q.status === 'done' ? 'Terminé' : q.status === 'error' ? 'Erreur' : q.status === 'skip' ? 'Ignoré' : 'En cours';
+                const icon = q.status === 'done' ? '✅' : q.status === 'error' ? '❌' : q.status === 'skip' ? '⏭️' : '🔄';
+
+                const div = document.createElement('div');
+                div.className = 'quest-item';
+                div.innerHTML = `
+                    <div class="quest-header">
+                        <div class="quest-name">${icon} ${q.name}</div>
+                        <div class="quest-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>${q.progress}s / ${q.total}s</span>
+                        <span>${pct}%</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        let lastLogCount = 0;
+        function updateLogs(data) {
+            const container = document.getElementById('logsContainer');
+            if (data.length === lastLogCount) return;
+            lastLogCount = data.length;
+
+            container.innerHTML = '';
+            data.forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                div.innerHTML = `
+                    <span class="log-time">${log.time}</span>
+                    <span class="log-type ${log.type}"></span>
+                    <span class="log-msg">${escapeHtml(log.message)}</span>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
+
